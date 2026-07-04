@@ -1,11 +1,7 @@
 #Bruk Budgeting app Basic functionality
 import pandas as pd
 import plotly.express as px
-import datetime
-import os
-import cowsay
-import csv 
-import io
+import datetime, os, cowsay, csv, io, displayPChart
 
 #Basic C8lass for tracking transactions
 class transaction:
@@ -17,52 +13,73 @@ class transaction:
 #Variables
 balance= 0 
 account = 0
-income = [0]
+income = []
 expenses= []
 start = True
 userInput=""
+cOfDebit = 0
+cOfCredit = 0
 
 #Create Log file and data structure
 data_struct= "tag,indentifier,value,date"
-#with open("transaction_log.csv","a",encoding="utf-8") as file:
-#    file.write(data_struct)
 
-#
+try:
+    with open("transaction_log.csv","r",encoding="utf-8") as file:
+        pass
+except:
+    with open("transaction_log.csv","w",enconding="utf-8") as file:
+        file.write(data_struct)
+
+
 def trackBalance(income,expense):
     balance = 0
     track = 0
     for t in income:
-        balance += t;
+        balance += t.value;
     for t in expense:
         track -= -t.value;
     
     balance = balance - track
     return balance;
 
-def debit(expenseArray):
+def dctrans(expenseArray,transactionType):
     t = transaction()
-    t.tag ="empty"
-    t.value = int(input("Enter Value of Debit:\n"))
+    if transactionType == "credit":
+        t.tag ="credit"
+    else:
+        t.tag ="debit"
+    t.value = int(input(f"Enter Value of {transactionType}:\n"))
     t.indentifier = str(input("Description:\n"))
     t.date =  datetime.datetime.now()
     expenseArray.append(t)
 
-c=0;
+#MAIN 
 while start:
     #Clear screen for clarity 
-    #    os.system('cls' if os.name=='nt' else 'clear')
-   
+    os.system('cls' if os.name=='nt' else 'clear')
+    
+    #Title Art
+    with open("ascii-art.txt","r") as asciiTitle:
+        print(asciiTitle.read()+"\n\n")
+
     #Basic Instructions
     print("Balance: $",trackBalance(income,expenses))
-    print("Add income 'x'\nAdd expense 'b'\nView expenses'c'\n END 'e'")
+    print("[x] Add income\n[b] Add expense \n[c] View expenses \n[a] View Income \n[e] END")
 
     #make changes based on userInput
     userInput = input() 
     
     #Credit
     if userInput == 'x':
-        userInput = input("Enter income:\n")
-        income.append(int(userInput))
+        #Store to log
+        with open("transaction_log.csv","a", encoding="utf-8") as file:
+            #Capture user input and stores to array and log
+            dctrans(income,"credit")
+            file.write("\n")
+            file.write(f"{income[cOfCredit].tag},{income[cOfCredit].indentifier},{income[cOfCredit].value},{income[cOfCredit].date.strftime("%x")}")
+            cOfCredit+=1
+
+
 
     #Debit
     elif(userInput == 'b'):
@@ -70,16 +87,34 @@ while start:
         #store to log
         with open("transaction_log.csv","a",encoding="utf-8") as file:
             #capture user value of expense and descrption
-            debit(expenses)
+            dctrans(expenses,"debit")
             file.write("\n")
-            file.write(f"{expenses[c].tag},{expenses[c].indentifier},{expenses[c].value},{expenses[c].date.strftime("%x")}")
-        c+=1
+            file.write(f"{expenses[cOfDebit].tag},{expenses[cOfDebit].indentifier},{expenses[cOfDebit].value},{expenses[cOfDebit].date.strftime("%x")}")
+            cOfDebit+=1
+
+    #Display  debit pie chart:
     elif(userInput == 'c'):
         #store to log
-        df = pd.read_csv("/Users/jbox/Documents/creditDebit/transaction_log.csv")
+        #df = pd.read_csv("/Users/jbox/Documents/creditDebit/transaction_log.csv")
         #df = pd.read_csv("https://raw.githubusercontent.com/plotly/datasets/master/2014_apple_stock.csv")
-        fig = px.pie(df, values='value', names='indentifier', title= 'Expenses')
-        fig.show()
+        #fig = px.pie(df, values='value', names='indentifier', title= 'Expenses')
+        #fig.show()
+        displaying = True
+        while displaying:
+            displayPChart.display("transaction_log.csv","debit")
+            print("\n\n Press Enter to Exit....")
+            if(input() == "" or input() == "e" ):
+                displaying = False
+
+    #Display credit pie chart:
+    elif(userInput == 'a'):
+        displaying = True
+        while displaying:
+            displayPChart.display("transaction_log.csv","credit")
+            print("\n\n Press Enter to Exit....")
+            if(input() == "" or input() == "e" ):
+                displaying = False
+
 
     #exit
     elif(userInput == 'e' or userInput =='E'):

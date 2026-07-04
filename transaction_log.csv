@@ -1,7 +1,4 @@
 tag,indentifier,value,date
-empty,Eggs,9803,07/02/26
-empty,gas,21000,07/02/26
-empty,tog,100,07/02/26
-empty,bog,100,07/02/26
-
-empty,loan,94132,07/02/26
+debit,dog,2500,07/04/26
+credit,salary,200,07/04/26
+debit,chico,2,07/04/26
